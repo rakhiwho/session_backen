@@ -1,11 +1,6 @@
- 
-
 import express from "express";
 
-import {
-  saveWatchDuration,
-  getWatchDuration,
-} from "../controllers/watchDuration";
+import {saveWatchDuration, getWatchDuration,} from "../controllers/watchDuration";
 
 const router = express.Router();
 

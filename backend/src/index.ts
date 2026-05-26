@@ -28,7 +28,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/auth/", authRouter);
 app.use("/api/watched-duration/", router);
-app.use("/api/video", videoRoutes);
+app.use("/api/video/", videoRoutes);
 
 const PORT = process.env.PORT || 8000;
 
