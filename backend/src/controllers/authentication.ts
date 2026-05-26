@@ -199,7 +199,7 @@ export const getMe = async (req: Request, res: Response) => {
       });
     }
     // Fetch user from DB
-    const user = await prisma.user.findUnique({
+    const user = await prisma.user.findFirst({
       where: { phoneNumber },
       select: { id: true, name: true, phoneNumber: true, city: true, country: true },
     });
