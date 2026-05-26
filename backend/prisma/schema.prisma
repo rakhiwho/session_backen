@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id          Int    @id @default(autoincrement())
+  name        String  
+  phoneNumber String 
+  city        String
+  country     String
+  isVerified  Boolean @default(false)
+}
+
+
+
+model Video {
+  id         String   @id @default(cuid())
+  title      String
+  videoUrl   String
+  createdAt  DateTime @default(now())
+}
+
+
+model WatchDuration {
+  id               Int       @id @default(autoincrement())
+
+  phoneNumber      String
+
+  videoId          String
+
+  watchedDuration  Float
+
+  createdAt        DateTime  @default(now())
+
+  updatedAt        DateTime  @updatedAt
+}
