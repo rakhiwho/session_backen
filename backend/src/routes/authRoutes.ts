@@ -7,7 +7,7 @@ import {
   getMe,
 } from "../controllers/authentication";
 
-import { auth } from "../middleware/auth";
+import { auth } from "../middleWare/auth";
 
 const router = Router();
 

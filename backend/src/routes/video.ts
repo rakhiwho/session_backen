@@ -1,7 +1,7 @@
 import express from "express";
 
-import upload from "../middleware/fileHandling";
-import { auth } from "../middleware/auth";
+import upload from "../middleWare/fileHandling";
+import { auth } from "../middleWare/auth";
 
 import {
   getVideos,
