@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 
 import prisma from "../config/prisma";
 import fs from "fs";
-import imagekit from "../config/imagekit.js";
+import imagekit from "../config/imageKit";
  
 
 export const uploadVideo = async (req: Request, res: Response) => {

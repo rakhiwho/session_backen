@@ -1,3 +1,4 @@
+// ImageKit uses CommonJS; import via require to be compatible with current TS config
 import ImageKit from "imagekit";
 
 const imagekit = new ImageKit({
