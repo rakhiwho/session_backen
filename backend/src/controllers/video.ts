@@ -15,23 +15,36 @@ export const uploadVideo = async (req: Request, res: Response) => {
 
     const fileBuffer = fs.readFileSync(req.file.path);
 
+    // Upload to ImageKit
     const result = await imagekit.upload({
       file: fileBuffer,
       fileName: req.file.originalname,
       folder: "/my-app",
     });
 
+    // Delete local temp file
     fs.unlinkSync(req.file.path);
 
-    res.json({
-      success: true,
-      url: result.url,
+    // Save in DB
+    const video = await prisma.video.create({
+      data: {
+        title: req.file.originalname,
+        videoUrl: result.url,
+      },
     });
-  } catch (error) {
+
+    return res.json({
+      success: true,
+      data: video,
+    });
+
+  } catch (error: any) {
     console.log(error);
 
-    res.status(500).json({
+    return res.status(500).json({
+      success: false,
       message: "Upload failed",
+      error: error.message,
     });
   }
 };

@@ -70,7 +70,8 @@ export const sendOtp = async (req: Request, res: Response) => {
 // =======================
 export const verifyOtp = async (req: Request, res: Response) => {
   try {
-    const { otp, phoneNumber , name :userName } = req.body;
+    const { otp, phoneNumber, name } = req.body;
+
     if (!otp || !phoneNumber) {
       return res.status(400).json({
         success: false,
@@ -80,9 +81,7 @@ export const verifyOtp = async (req: Request, res: Response) => {
 
     const cleanPhone = phoneNumber.toString().replace(/\D/g, "");
 
-    // =======================
-    // VERIFY OTP USING MSG91
-    // =======================
+    // VERIFY OTP
     const response = await axios.get(
       `https://control.msg91.com/api/v5/otp/verify`,
       {
@@ -96,58 +95,68 @@ export const verifyOtp = async (req: Request, res: Response) => {
       }
     );
 
-    console.log("VERIFY RESPONSE:", response.data);
-
-    if (
-      !response.data ||
-      response.data.type !== "success"
-    ) {
+    if (response.data.type !== "success") {
       return res.status(400).json({
         success: false,
         message: "Invalid OTP",
       });
     }
 
-    // =======================
-    // CREATE JWT
-    // =======================
+    // CREATE OR UPDATE USER
+    const user = await prisma.user.upsert({
+      where: {
+        phoneNumber: cleanPhone,
+      },
+      update: {
+        name: name || undefined,
+      },
+      create: {
+        phoneNumber: cleanPhone,
+        name: name || "User",
+        city: "",
+        country: "",
+      },
+    });
+
+    // JWT
     const token = jwt.sign(
-      { phoneNumber: cleanPhone , name : userName || "" },
+      {
+        userId: user.id,
+        phoneNumber: user.phoneNumber,
+      },
       process.env.JWT_SECRET!,
       {
         expiresIn: "7d",
       }
     );
 
-    // =======================
-    // SEND COOKIE
-    // =======================
+    // COOKIE
     res.cookie("token", token, {
       httpOnly: true,
-        secure: true,
-  sameSite: "none",
+      secure: process.env.NODE_ENV === "production",
+      sameSite:
+        process.env.NODE_ENV === "production"
+          ? "none"
+          : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     return res.status(200).json({
       success: true,
       message: "OTP verified successfully",
+      user,
       token,
     });
+
   } catch (error: any) {
-    console.log(
-      "VERIFY ERROR:",
-      error.response?.data || error.message
-    );
+    console.log(error);
 
     return res.status(500).json({
       success: false,
       message: "Verification failed",
-      error: error.response?.data || error.message,
     });
   }
 };
-
 // =======================
 // CREATE USER
 // =======================
